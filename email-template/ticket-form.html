@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prijava problema — Support</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, 'Inter', 'Segoe UI', sans-serif;
+      background: #f0f0ee;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 60px;
+      color: #1a1a18;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    /* Header */
+    .header {
+      background: #1a1a18;
+      padding: 28px 32px 24px;
+      position: relative;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .logo {
+      width: 32px; height: 32px;
+      background: #fff;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { color: #1a1a18; }
+    .brand { font-size: 14px; font-weight: 600; color: #fff; }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+    .header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Body */
+    .body { padding: 28px 32px 32px; }
+
+    .field { margin-bottom: 18px; }
+    .field:last-of-type { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b6b68;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid #e4e4e2;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1a1a18;
+      background: #fafaf9;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #1a1a18;
+      background: #ffffff;
+    }
+    input::placeholder, textarea::placeholder { color: #b0b0ae; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    .priority-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .priority-option { display: none; }
+    .priority-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1.5px solid #e4e4e2;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: #6b6b68;
+      background: #fafaf9;
+      transition: all 0.15s;
+      text-align: center;
+      user-select: none;
+    }
+    .priority-label:hover { border-color: #c4c4c2; background: #fff; }
+    .priority-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .priority-option:checked + .priority-label {
+      border-color: #1a1a18;
+      background: #1a1a18;
+      color: #fff;
+    }
+    .priority-option:checked + .priority-label .priority-dot { background: #fff !important; }
+
+    /* File upload */
+    .upload-area {
+      border: 1.5px dashed #d4d4d2;
+      border-radius: 9px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafaf9;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .upload-area:hover { border-color: #1a1a18; background: #fff; }
+    .upload-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      border: none; padding: 0; background: none;
+    }
+    .upload-icon { color: #9b9b97; margin-bottom: 6px; }
+    .upload-text { font-size: 13px; color: #6b6b68; }
+    .upload-hint { font-size: 11px; color: #b0b0ae; margin-top: 3px; }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: #f0f0ee;
+      margin: 22px 0;
+    }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: none;
+      background: #1a1a18;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+      margin-top: 22px;
+    }
+    .submit-btn:hover { opacity: 0.85; }
+    .submit-btn:active { opacity: 0.75; }
+
+    /* Footer note */
+    .footer-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f8f8f7;
+      border-radius: 8px;
+      border: 1px solid #ebebea;
+    }
+    .footer-note svg { flex-shrink: 0; margin-top: 1px; color: #9b9b97; }
+    .footer-note p { font-size: 12px; color: #9b9b97; line-height: 1.5; }
+
+    /* Success screen */
+    .success {
+      display: none;
+      padding: 48px 32px;
+      text-align: center;
+    }
+    .success-icon {
+      width: 56px; height: 56px;
+      background: #f0fdf4;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .success h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .success p { font-size: 13px; color: #6b6b68; line-height: 1.6; }
+    .ticket-id {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 14px;
+      background: #f0f0ee;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b6b68;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 0; align-items: stretch; }
+      .card { border-radius: 0; box-shadow: none; min-height: 100vh; }
+      .header { padding: 24px 20px 20px; }
+      .body { padding: 22px 20px 28px; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/>
+          </svg>
+        </div>
+        <span class="brand">Support Desk</span>
+      </div>
+      <h1>Prijava problema</h1>
+      <p>Popunite formu ispod — odgovorićemo u roku od 24 sata.</p>
+    </div>
+
+    <div class="body" id="form-body">
+      <!-- Contact info -->
+      <div class="row">
+        <div class="field">
+          <label for="ime">Ime i prezime</label>
+          <input type="text" id="ime" placeholder="Marko Petrović" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="email">Email adresa</label>
+          <input type="email" id="email" placeholder="marko@firma.rs" autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Problem details -->
+      <div class="field">
+        <label for="naslov">Naslov problema</label>
+        <input type="text" id="naslov" placeholder="Kratko opišite šta ne radi..." />
+      </div>
+
+      <div class="field">
+        <label for="kategorija">Kategorija</label>
+        <select id="kategorija">
+          <option value="" disabled selected>Odaberite kategoriju</option>
+          <option value="technical">Tehnički problem</option>
+          <option value="billing">Plaćanje i fakturisanje</option>
+          <option value="account">Nalog i pristup</option>
+          <option value="feature-request">Zahtev za novu funkciju</option>
+          <option value="general">Opšto pitanje</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Hitnost</label>
+        <div class="priority-grid">
+          <div>
+            <input type="radio" name="hitnost" id="p-low" value="low" class="priority-option" />
+            <label for="p-low" class="priority-label">
+              <span class="priority-dot" style="background:#86efac"></span>
+              Niska
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="hitnost" id="p-normal" value="normal" class="priority-option" checked />
+            <label for="p-normal" class="priority-label">
+              <span class="priority-dot" style="background:#fbbf24"></span>
+              Normalna
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="hitnost" id="p-urgent" value="urgent" class="priority-option" />
+            <label for="p-urgent" class="priority-label">
+              <span class="priority-dot" style="background:#f87171"></span>
+              Hitno
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="opis">Opis problema</label>
+        <textarea id="opis" placeholder="Opišite problem što detaljnije — kada se pojavio, šta ste radili u tom trenutku, poruke o grešci ako ih ima..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Prilog (screenshot, log fajl...)</label>
+        <div class="upload-area">
+          <input type="file" multiple accept="image/*,.pdf,.log,.txt,.zip" />
+          <div class="upload-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+          </div>
+          <div class="upload-text">Prevucite fajl ovde ili kliknite da odaberete</div>
+          <div class="upload-hint">PNG, JPG, PDF, LOG, ZIP — max 10MB</div>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitForm()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+        Pošalji prijavu
+      </button>
+
+      <div class="footer-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+        </svg>
+        <p>Potvrdu o prijemu ćete dobiti na vašu email adresu. Broj tiketa koristite za praćenje statusa.</p>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="success" id="success-screen">
+      <div class="success-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3"/>
+        </svg>
+      </div>
+      <h2>Prijava primljena</h2>
+      <p>Vaš problem je prijavljen uspešno.<br>Odgovorićemo na <strong id="confirm-email"></strong> u roku od 24 sata.</p>
+      <div class="ticket-id" id="ticket-number">TK-XXXXX</div>
+    </div>
+  </div>
+
+  <script>
+    function generateTicketId() {
+      return 'TK-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+    }
+
+    function submitForm() {
+      const ime = document.getElementById('ime').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const naslov = document.getElementById('naslov').value.trim();
+      const kategorija = document.getElementById('kategorija').value;
+      const opis = document.getElementById('opis').value.trim();
+
+      if (!ime || !email || !naslov || !opis) {
+        // Highlight missing fields
+        [
+          ['ime', ime],
+          ['email', email],
+          ['naslov', naslov],
+          ['opis', opis],
+        ].forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          el.style.borderColor = val ? '' : '#dc2626';
+        });
+        return;
+      }
+
+      // In production: POST to your API here
+      // fetch('/api/tickets', { method: 'POST', headers: {'Content-Type':'application/json'},
+      //   body: JSON.stringify({ subject: naslov, customer_name: ime, customer_email: email,
+      //     body: opis, priority: document.querySelector('[name=hitnost]:checked').value,
+      //     category: kategorija }) })
+
+      const ticketId = generateTicketId();
+      document.getElementById('confirm-email').textContent = email;
+      document.getElementById('ticket-number').textContent = ticketId;
+      document.getElementById('form-body').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+    }
+
+    // Clear red borders on input
+    ['ime','email','naslov','opis'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        this.style.borderColor = '';
+      });
+    });
+  </script>
+</body>
+</html>

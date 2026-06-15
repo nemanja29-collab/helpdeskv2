@@ -1,0 +1,62 @@
+version: '3.9'
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      DB_PATH: /app/data/helpdesk.db
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      IMAP_HOST: ${IMAP_HOST}
+      IMAP_PORT: ${IMAP_PORT:-993}
+      IMAP_TLS: ${IMAP_TLS:-true}
+      IMAP_USER: ${IMAP_USER}
+      IMAP_PASS: ${IMAP_PASS}
+      EMAIL_POLL_INTERVAL_MS: ${EMAIL_POLL_INTERVAL_MS:-30000}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SUPPORT_NAME: ${SUPPORT_NAME:-Support Team}
+    volumes:
+      - helpdesk-data:/app/data
+    networks:
+      - helpdesk
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - helpdesk
+
+  contact-form:
+    build: ./contact-form
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-${SMTP_USER}}
+      SUPPORT_NAME: ${SUPPORT_NAME:-Support Team}
+    networks:
+      - helpdesk
+
+volumes:
+  helpdesk-data:
+
+networks:
+  helpdesk:
